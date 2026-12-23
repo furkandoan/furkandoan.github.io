@@ -1,0 +1,17 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { localUrl } from "../lib/urls";
+---
+<SiteLayout title="Page not found — Furkan Doğan" description="The requested page could not be found." page="404" canonicalPath="404.html" noindex>
+  <section class="subpage-hero">
+    <div>
+      <p class="eyebrow">Error 404</p>
+      <h1>Page not found</h1>
+      <p class="subpage-intro">This page may have moved, or the address may be incorrect.</p>
+      <div class="hero-links">
+        <a href={localUrl()}>Return home <span aria-hidden="true">→</span></a>
+        <a href={localUrl("research/")}>Browse research <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

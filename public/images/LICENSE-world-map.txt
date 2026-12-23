@@ -1,0 +1,7 @@
+World map (world-map.svg)
+
+Source: https://commons.wikimedia.org/wiki/File:BlankMap-World.svg
+Author: Canuckguy and other Wikimedia Commons contributors
+Status: Released into the public domain by the copyright holder, as stated on the source page (checked 23 December 2026).
+
+Changes for this website: hidden layers, titles, ocean and Antarctica removed; paths simplified; colours adjusted.
