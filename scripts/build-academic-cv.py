@@ -30,11 +30,11 @@ ink = colors.HexColor('#171917')
 muted = colors.HexColor('#555c53')
 accent = colors.HexColor('#8a1f2d')
 styles = {
-    'name': ParagraphStyle('Name', fontName='CVSerif', fontSize=28, leading=32, textColor=ink, spaceAfter=6),
-    'heading': ParagraphStyle('Heading', fontName='CVBold', fontSize=10, leading=13, textColor=accent, spaceBefore=11, spaceAfter=5, keepWithNext=True),
-    'title': ParagraphStyle('Title', fontName='CVSans', fontSize=10.5, leading=13.5, textColor=ink, spaceAfter=2, keepWithNext=True),
-    'body': ParagraphStyle('Body', fontName='CVSans', fontSize=9.6, leading=13.2, textColor=ink, spaceAfter=4.5),
-    'meta': ParagraphStyle('Meta', fontName='CVSans', fontSize=9, leading=12.2, textColor=muted, spaceAfter=3),
+    'name': ParagraphStyle('Name', fontName='CVSerif', fontSize=29, leading=34, textColor=ink, spaceAfter=8),
+    'heading': ParagraphStyle('Heading', fontName='CVBold', fontSize=10, leading=13, textColor=accent, spaceBefore=18, spaceAfter=10, keepWithNext=True),
+    'title': ParagraphStyle('Title', fontName='CVSans', fontSize=10.5, leading=14, textColor=ink, spaceAfter=3, keepWithNext=True),
+    'body': ParagraphStyle('Body', fontName='CVSans', fontSize=9.6, leading=13.7, textColor=ink, spaceAfter=6),
+    'meta': ParagraphStyle('Meta', fontName='CVSans', fontSize=9, leading=12.6, textColor=muted, spaceAfter=4),
 }
 story = []
 def p(text, kind='body'):
@@ -42,7 +42,7 @@ def p(text, kind='body'):
 def heading(text):
     story.append(p(text.upper(), 'heading'))
 def block(parts):
-    story.append(KeepTogether(parts + [Spacer(1, 4)]))
+    story.append(KeepTogether(parts + [Spacer(1, 7)]))
 def esc(text):
     return escape(text)
 
@@ -56,7 +56,7 @@ for entry in academic['education']:
         parts.append(p(f'{"Dissertation" if entry["id"] == "koc" else "Thesis"}: {esc(entry["thesis"])}', 'body'))
         parts.append(p(f'Advisor: {esc(entry["advisor"])}', 'meta'))
     block(parts)
-for category, category_title in [('published', 'Publications'), ('forthcoming', 'Forthcoming publications'), ('working-paper', 'Working papers')]:
+for category, category_title in [('forthcoming', 'Forthcoming publications'), ('working-paper', 'Working papers')]:
     papers = [paper for paper in research if paper['category'] == category]
     if not papers:
         continue
@@ -66,14 +66,10 @@ for category, category_title in [('published', 'Publications'), ('forthcoming', 
         if paper['authors']:
             parts.append(p(esc(paper['authors']), 'meta'))
         if paper.get('journal'):
-            venue = f'{paper["journal"]}, {paper["year"]}' if paper.get('year') else paper['journal']
-            parts.append(p(esc(venue), 'body'))
+            parts.append(p(esc(paper['journal']), 'body'))
         label = ('Job Market Paper · ' if paper.get('jobMarketPaper') else '') + paper['status']
-        if paper.get('publishedUrl') and paper.get('doi'):
-            label += f' · <link color="#8a1f2d" href="{escape(paper["publishedUrl"])}">DOI: {esc(paper["doi"])}</link>'
         if paper.get('href'):
-            pdf_label = 'Manuscript' if paper.get('publishedUrl') else 'Working paper'
-            label += f' · <link color="#8a1f2d" href="https://furkandogan.org{paper["href"]}">{pdf_label}</link>'
+            label += f' · <link color="#8a1f2d" href="https://furkandogan.org{paper["href"]}">Working paper</link>'
         parts.append(p(label, 'meta'))
         block(parts)
 heading('Work in progress')
@@ -125,11 +121,11 @@ def page_decoration(canvas, doc):
     canvas.line(48, 40, w - 48, 40)
     canvas.setFont('CVSans', 8)
     canvas.setFillColor(muted)
-    canvas.drawString(48, 26, 'Academic profile · December 2026')
+    canvas.drawString(48, 26, 'Academic profile · October 2026')
     canvas.drawRightString(w - 48, 26, str(doc.page))
     canvas.restoreState()
 
 output = ROOT / 'public/furkan-dogan-cv.pdf'
-doc = SimpleDocTemplate(str(output), pagesize=A4, leftMargin=48, rightMargin=48, topMargin=42, bottomMargin=52, title='Furkan Doğan — Academic CV', author='Furkan Doğan')
+doc = SimpleDocTemplate(str(output), pagesize=A4, leftMargin=48, rightMargin=48, topMargin=48, bottomMargin=54, title='Furkan Doğan — Academic CV', author='Furkan Doğan')
 doc.build(story, onFirstPage=page_decoration, onLaterPages=page_decoration)
 print(output)

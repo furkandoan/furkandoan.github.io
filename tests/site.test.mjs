@@ -34,12 +34,11 @@ test('Teaching lists only instructor-led courses with separate material categori
   assert.equal((html.match(/class="materials-empty"/g) || []).length, empty);
 });
 
-test('Homepage section descriptions are removed and the updated paper is copied intact', async () => {
+test('Homepage section descriptions are removed and published paper has no local PDF copy', async () => {
   const home = await read('index.html');
   for (const phrase of ['Matching, random assignment, and the design of fair allocations.', 'Academic training in economics.', 'Selected presentations and academic meetings.', 'From allocation questions to mechanisms:', 'For research correspondence and academic enquiries.']) assert.ok(!home.includes(phrase));
-  const source = await readFile(resolve(root, 'public/research/spatial-constraints.pdf'));
-  const built = await readFile(resolve(dist, 'research/spatial-constraints.pdf'));
-  assert.ok(source.equals(built));
+  await assert.rejects(access(resolve(dist, 'research/spatial-constraints.pdf')));
+  assert.equal(research.find(p => p.id === 'spatial-matching').href, null);
   assert.match(research.find(p => p.id === 'spatial-matching').abstract, /replica-level pairwise stability when every slot has quota two/);
 });
 
@@ -165,6 +164,7 @@ test('Published and forthcoming publications have their own categories, venues a
     const page = await read(path);
     assert.match(page, /The Scandinavian Journal of Economics, 2026/);
     assert.match(page, /https:\/\/onlinelibrary\.wiley\.com\/doi\/10\.1111\/sjoe\.70058/);
+    assert.doesNotMatch(page, /spatial-constraints\.pdf/);
     assert.doesNotMatch(page, /Revision submitted|Revise and Resubmit/);
   }
 });
