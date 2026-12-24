@@ -131,8 +131,9 @@ test('Public downloads have PDF signatures; authors and statuses match verified 
   for (const path of ['furkan-dogan-cv.pdf', ...research.flatMap(p => p.href ? [p.href.slice(1)] : [])]) {
     assert.equal((await readFile(resolve(dist,path))).subarray(0,5).toString(), '%PDF-');
   }
-  assert.equal(research.find(p => p.id === 'spatial-matching').status, 'Forthcoming');
+  assert.equal(research.find(p => p.id === 'spatial-matching').status, 'Published');
   assert.equal(research.find(p => p.id === 'spatial-matching').journal, 'The Scandinavian Journal of Economics');
+  assert.equal(research.find(p => p.id === 'spatial-matching').doi, '10.1111/sjoe.70058');
   assert.equal(research.find(p => p.id === 'worst-rank').authors, 'with Cemil Dibek and Özgür Yılmaz');
   for (const path of ['index.html', 'final/index.html', 'research/index.html']) {
     const html = await read(path);
@@ -143,21 +144,27 @@ test('Public downloads have PDF signatures; authors and statuses match verified 
   assert.equal(academic.teaching[0].dates, '2023–2025');
 });
 
-test('Forthcoming publication has its own category, venue and scholarly metadata', async () => {
+test('Published and forthcoming publications have their own categories, venues and scholarly metadata', async () => {
   const html = await read('research/index.html');
-  assert.equal(research.filter(p => p.category === 'forthcoming').length, 2);
+  assert.equal(research.filter(p => p.category === 'published').length, 1);
+  assert.equal(research.filter(p => p.category === 'forthcoming').length, 1);
   assert.equal(research.filter(p => p.category === 'working-paper').length, 1);
+  assert.match(html, /id="published"/);
   assert.match(html, /id="forthcoming"/);
   assert.match(html, /id="offer-commitments"/);
+  assert.match(html, /https:\/\/onlinelibrary\.wiley\.com\/doi\/10\.1111\/sjoe\.70058/);
   assert.match(html, /Necmettin Erbakan Üniversitesi Siyasal Bilgiler Fakültesi Dergisi/);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const article = schema['@graph'].find(item => item['@id']?.endsWith('#spatial-matching'));
-  assert.equal(article.creativeWorkStatus, 'Forthcoming');
+  assert.equal(article.creativeWorkStatus, 'Published');
   assert.equal(article.isPartOf.name, 'The Scandinavian Journal of Economics');
-  assert.equal(article.datePublished, undefined);
+  assert.equal(article.datePublished, '2026-12-23');
+  assert.equal(article.sameAs, 'https://onlinelibrary.wiley.com/doi/10.1111/sjoe.70058');
+  assert.equal(article.identifier, 'https://doi.org/10.1111/sjoe.70058');
   for (const path of ['index.html', 'final/index.html', 'research/index.html']) {
     const page = await read(path);
-    assert.match(page, /The Scandinavian Journal of Economics/);
+    assert.match(page, /The Scandinavian Journal of Economics, 2026/);
+    assert.match(page, /https:\/\/onlinelibrary\.wiley\.com\/doi\/10\.1111\/sjoe\.70058/);
     assert.doesNotMatch(page, /Revision submitted|Revise and Resubmit/);
   }
 });

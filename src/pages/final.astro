@@ -48,7 +48,7 @@ const alias = Astro.url.pathname.replace(/\/$/, "").endsWith("/final");
               <p class="entry-label"><span class="paper-number">P{i + 1}</span>{paper.jobMarketPaper ? "Job market paper" : paper.status}</p>
               <h3 class="paper-title"><a href={localUrl(`research/#${paper.id}`)}>{paper.title}</a></h3>
               {paper.authors && <p class="paper-authors">{paper.authors}</p>}
-              {paper.journal && <p class="publication-venue">{paper.journal}</p>}
+              {paper.journal && <p class="publication-venue">{paper.journal}{paper.year ? `, ${paper.year}` : ""}</p>}
               <details class="paper-details">
                 <summary>Summary<span class="sr-only">: {paper.title}</span></summary>
                 <p>{paper.summary}</p>
@@ -56,6 +56,7 @@ const alias = Astro.url.pathname.replace(/\/$/, "").endsWith("/final");
             </div>
             <div class="paper-meta">
               {paper.jobMarketPaper && <span>{paper.status}</span>}
+              {paper.publishedUrl && <a href={paper.publishedUrl} target="_blank" rel="noopener noreferrer" aria-label={`Published article (DOI): ${paper.title}`}>Article <span aria-hidden="true">↗</span><span class="file-kind">DOI</span></a>}
               {paper.href && <a href={localUrl(paper.href)} aria-label={`Read PDF: ${paper.title}`}>Paper <span aria-hidden="true">↗</span><span class="file-kind">PDF</span></a>}
             </div>
           </article>
